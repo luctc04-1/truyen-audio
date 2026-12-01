@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind Cloudflare / Laravel Cloud load balancer: trust forwarded headers
+        // so $request->ip() returns the real client IP.
+        $middleware->trustProxies(at: '*');
+        $middleware->prepend(\App\Http\Middleware\BlockJunkRequests::class);
         $middleware->web(append: [
             \App\Http\Middleware\SocialCrawlerSeoMiddleware::class,
         ]);
