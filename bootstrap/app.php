@@ -18,7 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Behind Cloudflare / Laravel Cloud load balancer: trust forwarded headers
         // so $request->ip() returns the real client IP.
         $middleware->trustProxies(at: '*');
-        $middleware->prepend(\App\Http\Middleware\BlockJunkRequests::class);
+        // IMPORTANT: append (NOT prepend) so the built-in TrustProxies middleware runs
+        // first; otherwise $request->ip() is the proxy IP shared by ALL visitors and a
+        // single ban/limit hit blocks the whole site.
+        $middleware->append(\App\Http\Middleware\BlockJunkRequests::class);
         $middleware->web(append: [
             \App\Http\Middleware\SocialCrawlerSeoMiddleware::class,
         ]);
