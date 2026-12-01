@@ -70,7 +70,12 @@ class SitemapController extends Controller
                 ->get();
 
             foreach ($seriesList as $series) {
-                $storyUrl = $baseUrl . '/story/' . ($series->slug ?? $series->id);
+                $slug = trim((string) ($series->slug ?? ''));
+                // Bỏ slug rỗng/không hợp lệ (chứa khoảng trắng, dấu phẩy...) vì Google không thu thập được.
+                if ($slug === '' || !preg_match('/^[a-z0-9-]+$/i', $slug)) {
+                    continue;
+                }
+                $storyUrl = $baseUrl . '/story/' . $slug;
                 $lastmod = ($series->updated_at ?? $series->created_at ?? now())->toIso8601String();
 
                 $xml[] = '  <url>';
