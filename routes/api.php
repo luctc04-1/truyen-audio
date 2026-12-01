@@ -40,7 +40,7 @@ Route::middleware('jwt.optional')->group(function () {
     });
 
     Route::get('/episodes/recent', [EpisodeController::class, 'recent']);
-    Route::get('/episodes/{id}', [EpisodeController::class, 'show']);
+    Route::get('/episodes/{id}', [EpisodeController::class, 'show'])->middleware('throttle:episode-audio');
 
     // Alias cho frontend cũ (StoryService gọi /stories)
     Route::get('/stories', [SeriesController::class, 'index']);
@@ -55,7 +55,7 @@ Route::post('/webhooks/payos', [PayOsWebhookController::class, 'handle']);
 
 // ─── Đơn hàng VIP (yêu cầu đăng nhập) ────────────────────────────────────
 Route::middleware('jwt.auth')->prefix('orders')->group(function () {
-    Route::post('/', [OrderController::class, 'store']);
+    Route::post('/', [OrderController::class, 'store'])->middleware('throttle:payment');
     Route::get('/{orderCode}', [OrderController::class, 'show'])->whereNumber('orderCode');
 });
 
@@ -70,11 +70,11 @@ Route::middleware('jwt.optional')->prefix('community')->group(function () {
 });
 
 Route::middleware('jwt.auth')->prefix('community')->group(function () {
-    Route::post('/posts', [CommunityController::class, 'store']);
+    Route::post('/posts', [CommunityController::class, 'store'])->middleware('throttle:write-content');
     Route::patch('/posts/{id}', [CommunityController::class, 'updatePost']);
     Route::delete('/posts/{id}', [CommunityController::class, 'destroyPost']);
     Route::post('/posts/{id}/like', [CommunityController::class, 'toggleLike']);
-    Route::post('/posts/{id}/comments', [CommunityController::class, 'storeComment']);
+    Route::post('/posts/{id}/comments', [CommunityController::class, 'storeComment'])->middleware('throttle:write-content');
     Route::patch('/community-comments/{id}', [CommunityController::class, 'updateComment']);
     Route::delete('/community-comments/{id}', [CommunityController::class, 'destroyComment']);
     Route::post('/community-comments/{id}/like', [CommunityController::class, 'toggleCommentLike']);
@@ -82,18 +82,18 @@ Route::middleware('jwt.auth')->prefix('community')->group(function () {
 
 // ─── Auth ────────────────────────────────────────────────────────────────
 Route::prefix('auth')->group(function () {
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/google', [AuthController::class, 'google']);
-    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
-    Route::post('/verify-otp', [AuthController::class, 'verifyOtp']);
-    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth-register');
+    Route::post('/google', [AuthController::class, 'google'])->middleware('throttle:auth-login');
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:auth-otp');
+    Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:auth-otp');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:auth-otp');
 
     Route::middleware('jwt.auth')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
         Route::patch('/me', [AuthController::class, 'update']);
         Route::get('/me/history', [AuthController::class, 'history']);
-        Route::post('/me/progress', [AuthController::class, 'recordProgress']);
+        Route::post('/me/progress', [AuthController::class, 'recordProgress'])->middleware('throttle:progress');
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me/follows', [FavoriteController::class, 'index']);
         Route::get('/me/follows/series', [FavoriteController::class, 'indexWithSeries']);
@@ -102,8 +102,8 @@ Route::prefix('auth')->group(function () {
 
 // ─── Đánh giá & bình luận (yêu cầu đăng nhập khi ghi) ───────────────────
 Route::middleware('jwt.auth')->group(function () {
-    Route::post('/series/{id}/ratings', [RatingController::class, 'store']);
-    Route::post('/series/{id}/comments', [CommentController::class, 'store']);
+    Route::post('/series/{id}/ratings', [RatingController::class, 'store'])->middleware('throttle:write-content');
+    Route::post('/series/{id}/comments', [CommentController::class, 'store'])->middleware('throttle:write-content');
     Route::post('/series/{id}/follow', [FavoriteController::class, 'toggle']);
     Route::post('/comments/{id}/like', [CommentController::class, 'toggleLike']);
     Route::patch('/comments/{id}', [CommentController::class, 'update']);
