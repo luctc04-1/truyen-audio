@@ -363,10 +363,10 @@ const updatePageSeo = (currentStory) => {
       '@type': 'Organization',
       'name': 'Truyện Audio 247'
     },
-    'aggregateRating': currentStory.rating ? {
+    'aggregateRating': (Number(currentStory.rating) > 0 && Number(currentStory.rating_count) > 0) ? {
       '@type': 'AggregateRating',
-      'ratingValue': currentStory.rating,
-      'ratingCount': currentStory.rating_count || 1,
+      'ratingValue': Number(currentStory.rating),
+      'ratingCount': Number(currentStory.rating_count),
       'bestRating': 5,
       'worstRating': 1
     } : undefined

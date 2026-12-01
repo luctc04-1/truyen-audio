@@ -182,11 +182,11 @@ class SocialCrawlerSeoMiddleware
                 ];
             }
 
-            if (!empty($series->average_rating) && (float) $series->average_rating > 0) {
+            if (!empty($series->average_rating) && (float) $series->average_rating > 0 && (int) ($series->ratings_count ?? 0) > 0) {
                 $schema['aggregateRating'] = [
                     chr(64) . 'type' => 'AggregateRating',
                     'ratingValue' => (float) $series->average_rating,
-                    'ratingCount' => (int) ($series->ratings_count ?? 1),
+                    'ratingCount' => (int) $series->ratings_count,
                     'bestRating'  => 5,
                     'worstRating' => 1,
                 ];
