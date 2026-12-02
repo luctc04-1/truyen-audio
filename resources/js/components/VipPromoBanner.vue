@@ -2,10 +2,10 @@
   <div v-if="visible" class="vip-promo-banner" role="status">
     <i class="ri-vip-crown-2-fill vip-promo-icon"></i>
     <div class="vip-promo-text">
-      <strong>Mở VIP toàn web!</strong>
+      <strong>Ưu đãi đặc biệt:</strong>
       <span>
-        {{ auth.isAuthenticated ? 'Bạn có thể nghe toàn bộ tập VIP miễn phí' : 'Đăng nhập để nghe toàn bộ tập VIP miễn phí' }}
-        · còn <b>{{ remaining }}</b> (đến {{ untilLabel }})
+        {{ auth.isAuthenticated ? 'Bạn có thể thưởng thức toàn bộ truyện VIP miễn phí!' : 'Đăng nhập để thưởng thức toàn bộ truyện VIP miễn phí!' }}
+         Còn <b>{{ remaining }}</b> (đến {{ untilLabel }})
       </span>
     </div>
     <button v-if="!auth.isAuthenticated" type="button" class="vip-promo-cta" @click="$router.push('/auth')">Đăng nhập</button>
