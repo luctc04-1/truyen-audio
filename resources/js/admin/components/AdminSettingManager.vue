@@ -47,23 +47,21 @@
             <label>Tên miền chính (Primary Domain)</label>
             <input v-model="settings.main_domain" type="url" placeholder="http://truyen-audio.me" />
           </div>
-
-          <div class="form-group">
-            <label>Số tập nghe thử miễn phí trước khi yêu cầu VIP</label>
-            <div class="input-with-badge">
-              <input v-model.number="settings.free_episodes_limit" type="number" min="0" placeholder="10" />
-              <span class="input-badge">Tập</span>
+          <div class="form-group vip-window">
+            <label>Mở VIP toàn web đến ngày</label>
+            <AdminDateTimePicker v-model="settings.vip_free_until" />
+            <div class="vip-chips">
+              <button type="button" class="vip-chip" @click="setVipDays(7)">+7 ngày</button>
+              <button type="button" class="vip-chip" @click="setVipDays(30)">+30 ngày</button>
+              <button type="button" class="vip-chip" @click="setVipDays(90)">+3 tháng</button>
+              <button type="button" class="vip-chip vip-chip-clear" @click="settings.vip_free_until = null">Xóa</button>
             </div>
-            <small class="help-text">Người dùng chưa có VIP sẽ nghe được từ tập 1 đến số tập này.</small>
+            <div class="vip-status" :class="vipStatus.cls">
+              <i :class="vipStatus.icon"></i>
+              <span>{{ vipStatus.text }}</span>
+            </div>
+            <small class="help-text">Trước thời điểm này: chỉ cần đăng nhập là nghe được tập VIP. Sau đó tự trở về cơ chế cũ.</small>
           </div>
-
-          <div class="form-group check-group">
-            <label class="checkbox-label">
-              <input v-model="settings.allow_registration" type="checkbox" />
-              <span>Cho phép đăng ký tài khoản thành viên mới</span>
-            </label>
-          </div>
-
           <div class="panel-foot">
             <button class="btn btn-primary btn-glow" type="submit" :disabled="saving">
               <i v-if="saving" class="ri-loader-4-line ri-spin"></i>
@@ -218,7 +216,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
+import AdminDateTimePicker from './AdminDateTimePicker.vue'
 import AdminService from '@/services/AdminService'
 import { useToastStore } from '@/stores/toastStore'
 import { extractApiPayload } from '@/utils/helpers'
@@ -234,14 +233,30 @@ const settings = reactive({
   site_description: 'Kho truyện audio chọn lọc chất lượng cao',
   main_domain: 'http://truyen-audio.me',
   storage_provider: 'local',
-  free_episodes_limit: 10,
-  allow_registration: true,
+  vip_free_until: null,
   meta_title: 'Truyện Audio Hay | Nghe Truyện Hay Chọn Lọc Online',
   meta_description: 'Website nghe truyện audio chọn lọc hay nhất, đọc truyện đêm khuya mượt mà.',
   og_image: '/android-chrome-512x512.png',
   robots: 'index,follow',
 })
 
+function setVipDays(days) {
+  const d = new Date(Date.now() + days * 86400000)
+  d.setHours(23, 59, 0, 0)
+  const pad = (n) => String(n).padStart(2, '0')
+  settings.vip_free_until = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+const vipStatus = computed(() => {
+  const v = settings.vip_free_until
+  if (!v) return { cls: 'off', icon: 'ri-lock-line', text: 'Đang tắt: tập VIP chỉ dành cho thành viên có gói VIP.' }
+  const diff = new Date(v).getTime() - Date.now()
+  if (Number.isNaN(diff)) return { cls: 'off', icon: 'ri-lock-line', text: 'Ngày không hợp lệ.' }
+  if (diff <= 0) return { cls: 'expired', icon: 'ri-time-line', text: 'Đã hết hạn: đã quay về cơ chế VIP bình thường.' }
+  const days = Math.floor(diff / 86400000)
+  const hours = Math.floor((diff % 86400000) / 3600000)
+  return { cls: 'on', icon: 'ri-vip-crown-2-line', text: `Đang mở VIP toàn web, còn ${days} ngày ${hours} giờ.` }
+})
 async function fetchSettings() {
   loading.value = true
   try {
@@ -588,4 +603,22 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.vip-date-input { color-scheme: dark; cursor: pointer; }
+.vip-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.vip-chip {
+  padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+  color: #e9d5ff; background: rgba(168, 85, 247, 0.12); border: 1px solid rgba(168, 85, 247, 0.35);
+  transition: all 0.2s;
+}
+.vip-chip:hover { background: rgba(168, 85, 247, 0.3); transform: translateY(-1px); }
+.vip-chip-clear { color: #fca5a5; background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); }
+.vip-chip-clear:hover { background: rgba(239, 68, 68, 0.25); }
+.vip-status {
+  display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 14px;
+  border-radius: 10px; font-size: 13.5px; font-weight: 500;
+}
+.vip-status.on { color: #86efac; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.3); }
+.vip-status.off { color: #cbd5e1; background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.25); }
+.vip-status.expired { color: #fcd34d; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); }
 </style>
+

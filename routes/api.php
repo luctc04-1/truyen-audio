@@ -16,6 +16,7 @@ use App\Modules\Notification\Controllers\NotificationController;
 use App\Modules\Payment\Controllers\OrderController;
 use App\Modules\Payment\Controllers\PayOsWebhookController;
 use App\Modules\Plan\Controllers\PlanController;
+use App\Modules\Site\Controllers\VipPromoController;
 use Illuminate\Broadcasting\BroadcastController;
 use App\Modules\Series\Controllers\CommentController;
 use App\Modules\Series\Controllers\EpisodeController;
@@ -30,6 +31,8 @@ use App\Modules\Series\Controllers\SeriesController;
 */
 
 // ─── Public: Truyện audio (JWT optional — để biết user VIP khi trả audio_url) ─
+Route::get('/site/vip-promo', [VipPromoController::class, 'show'])->middleware('throttle:60,1');
+
 Route::middleware('jwt.optional')->group(function () {
     Route::prefix('series')->group(function () {
         Route::get('/', [SeriesController::class, 'index']);

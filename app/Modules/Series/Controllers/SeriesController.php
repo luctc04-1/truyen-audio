@@ -61,12 +61,18 @@ class SeriesController extends BaseController
 
         // Bộ lọc từ khóa tìm kiếm (tên truyện, tác giả, người đọc)
         if ($request->filled('search')) {
-            $search = '%' . trim($request->query('search')) . '%';
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', $search)
-                  ->orWhere('author', 'like', $search)
-                  ->orWhere('narrator', 'like', $search);
-            });
+            $keyword = trim((string) $request->query('search'));
+            if ($keyword !== '') {
+                $likeOperator = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                $escaped = addcslashes($keyword, '\\%_');
+                $search = '%' . $escaped . '%';
+
+                $query->where(function ($q) use ($likeOperator, $search) {
+                    $q->where('title', $likeOperator, $search)
+                      ->orWhere('author', $likeOperator, $search)
+                      ->orWhere('narrator', $likeOperator, $search);
+                });
+            }
         }
 
         // Sắp xếp
