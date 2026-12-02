@@ -53,13 +53,14 @@ class AuthController extends BaseController
         try {
             $data = $request->validate(
                 [
-                    'username' => ['required', 'max:50'],
+                    'username' => ['required', 'max:50', 'unique:users,username'],
                     'email'    => ['required', 'email', 'unique:users,email'],
                     'password' => ['required', 'min:8', 'confirmed'],
                 ],
                 [
                     'username.required' => 'Vui lòng nhập họ tên.',
                     'username.max'      => 'Họ tên không được vượt quá 50 ký tự.',
+                    'username.unique'   => 'Tên người dùng này đã được sử dụng.',
                     'email.required'    => 'Vui lòng nhập email.',
                     'email.email'       => 'Email không đúng định dạng.',
                     'email.unique'      => 'Email này đã được sử dụng.',
@@ -80,6 +81,7 @@ class AuthController extends BaseController
                 $e->errors()
             );
         } catch (\Exception $e) {
+            Log::error('Register failed', ['exception' => $e->getMessage()]);
             return $this->error('Đăng ký thất bại', 400);
         }
     }

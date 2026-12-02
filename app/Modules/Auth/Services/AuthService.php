@@ -74,7 +74,8 @@ class AuthService
             'email'        => $user->email,
             'avatar_url'   => $user->avatar_url,
             'is_admin'     => (bool) $user->is_admin,
-            'is_premium'   => $subscription !== null,
+            'is_premium'   => $user->isPremium(),
+            'vip_free_until' => \App\Models\SystemSetting::vipFreeUntil()?->toIso8601String(),
             'subscription' => $subscription ? [
                 'plan_name' => $subscription->plan?->name,
                 'start_at'  => $subscription->start_at?->toIso8601String(),
@@ -263,3 +264,4 @@ class AuthService
         DB::table('password_reset_tokens')->where('email', $email)->delete();
     }
 }
+

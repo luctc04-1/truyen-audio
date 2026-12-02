@@ -18,8 +18,7 @@ class AdminSettingController extends BaseController
             'site_description' => 'Kho truyện audio chọn lọc chất lượng cao',
             'main_domain' => config('app.url', 'http://truyen-audio.me'),
             'storage_provider' => 'local',
-            'free_episodes_limit' => 10,
-            'allow_registration' => true,
+            'vip_free_until' => null,
             'meta_title' => 'Truyện Audio Hay | Nghe Truyện Hay Chọn Lọc Online',
             'meta_description' => 'Website nghe truyện audio chọn lọc hay nhất, đọc truyện đêm khuya, ngôn tình, tiên hiệp mượt mà chất lượng cao.',
             'og_image' => '/android-chrome-512x512.png',
@@ -38,8 +37,7 @@ class AdminSettingController extends BaseController
             'site_description' => 'nullable|string',
             'main_domain' => 'nullable|string|max:255',
             'storage_provider' => 'nullable|string|max:50',
-            'free_episodes_limit' => 'nullable|integer|min:0',
-            'allow_registration' => 'nullable|boolean',
+            'vip_free_until' => 'nullable|date',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string',
             'og_image' => 'nullable|string',
@@ -47,6 +45,11 @@ class AdminSettingController extends BaseController
         ]);
 
         foreach ($validated as $key => $value) {
+            if ($key === 'vip_free_until' && empty($value)) {
+                SystemSetting::where('setting_key', $key)->delete();
+                continue;
+            }
+
             SystemSetting::updateOrCreate(
                 ['setting_key' => $key],
                 ['setting_value' => $value]
@@ -56,3 +59,4 @@ class AdminSettingController extends BaseController
         return $this->success($validated, 'Lưu cài đặt hệ thống thành công');
     }
 }
+

@@ -95,7 +95,7 @@ class User extends Authenticatable
 
     public function isPremium(): bool
     {
-        return (bool) $this->activeSubscription();
+        return \App\Models\SystemSetting::isVipFreeActive() || (bool) $this->activeSubscription();
     }
 
     public function userNotifications(): HasMany
@@ -108,3 +108,4 @@ class User extends Authenticatable
         return $this->hasMany(PushSubscription::class, 'user_id');
     }
 }
+

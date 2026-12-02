@@ -1,5 +1,6 @@
 <template>
   <div class="app">
+    <VipPromoBanner v-if="!isAdminRoute && !hideHeader" />
     <AppHeader v-if="!isAdminRoute && !hideHeader" />
     <main :class="['main', { 'main-admin': isAdminRoute, 'main-with-player': showMiniPlayer }]">
       <router-view v-slot="{ Component }">
@@ -35,6 +36,7 @@
 import { useRoute } from 'vue-router'
 import { computed } from 'vue'
 import AppHeader from './components/AppHeader.vue'
+import VipPromoBanner from './components/VipPromoBanner.vue'
 import AudioPlayer from './components/AudioPlayer.vue'
 import NowPlaying from './components/NowPlaying.vue'
 import AuthOverlay from './components/AuthOverlay.vue'
