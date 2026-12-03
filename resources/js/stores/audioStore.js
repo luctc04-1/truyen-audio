@@ -114,7 +114,7 @@ export const useAudioStore = defineStore('audio', () => {
   const hasNext = computed(() => {
     const i = currentIndex.value
     const auth = useAuthStore()
-    return i >= 0 && queue.value.slice(i + 1).some((e) => canPlayEpisode(e, auth))
+    return i >= 0 && queue.value.slice(i + 1).some((e) => canPlayEpisode(e, auth) && !!e.audio_url)
   })
 
   const hasPrev = computed(() => currentIndex.value > 0)
@@ -139,7 +139,11 @@ export const useAudioStore = defineStore('audio', () => {
     }
 
     if (!episode?.audio_url) {
+      // Không có audio_url: dừng audio cũ, tránh hiển thị tập mới mà vẫn phát tập trước.
+      a.pause()
       currentEpisode.value = episode
+      currentTime.value = 0
+      duration.value = episode?.duration_seconds || 0
       return
     }
 
@@ -241,7 +245,7 @@ export const useAudioStore = defineStore('audio', () => {
     const i = currentIndex.value
     if (i < 0) return
     const auth = useAuthStore()
-    const upcoming = queue.value.slice(i + 1).find((e) => canPlayEpisode(e, auth))
+    const upcoming = queue.value.slice(i + 1).find((e) => canPlayEpisode(e, auth) && !!e.audio_url)
     if (upcoming) _loadSource(upcoming, true)
     else isPlaying.value = false
   }
@@ -250,7 +254,7 @@ export const useAudioStore = defineStore('audio', () => {
     const i = currentIndex.value
     if (i > 0) {
       const auth = useAuthStore()
-      const previous = queue.value.slice(0, i).reverse().find((e) => canPlayEpisode(e, auth))
+      const previous = queue.value.slice(0, i).reverse().find((e) => canPlayEpisode(e, auth) && !!e.audio_url)
       if (previous) _loadSource(previous, true)
     }
   }

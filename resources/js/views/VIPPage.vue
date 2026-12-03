@@ -119,6 +119,7 @@
       :checkout="activeCheckout"
       :success="paymentSuccess"
       @close="closePaymentModal"
+      @start-listening="handleStartListening"
     />
   </div>
 </template>
@@ -266,6 +267,11 @@ const closePaymentModal = () => {
   paymentSuccess.value = false
   activeCheckout.value = null
   stopPaymentWatchers()
+}
+
+const handleStartListening = () => {
+  closePaymentModal()
+  router.push('/library')
 }
 
 const checkReturnFromPayOs = async () => {

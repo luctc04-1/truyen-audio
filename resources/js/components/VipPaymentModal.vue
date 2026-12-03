@@ -13,7 +13,7 @@
             </div>
             <h3>Thanh toán thành công!</h3>
             <p>VIP đã được kích hoạt. Bạn có thể nghe không giới hạn ngay bây giờ.</p>
-            <button type="button" class="vip-pay-btn" @click="onClose">Bắt đầu nghe</button>
+            <button type="button" class="vip-pay-btn" @click="onStartListening">Bắt đầu nghe</button>
           </div>
 
           <template v-else>
@@ -106,7 +106,7 @@ const props = defineProps({
   success: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'start-listening'])
 
 const qrDataUrl = ref('')
 const qrLoading = ref(false)
@@ -187,6 +187,7 @@ function resolveQrPayload(checkout) {
 }
 
 const onClose = () => emit('close')
+const onStartListening = () => emit('start-listening')
 </script>
 
 <style scoped>
